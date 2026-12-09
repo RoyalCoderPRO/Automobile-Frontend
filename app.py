@@ -13,7 +13,7 @@ st.set_page_config(
     page_title="Automobile EDA Dashboard",
     page_icon="🚘",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
 )
 
 
@@ -120,33 +120,6 @@ def configure_visual_theme() -> None:
         },
     )
     plt.rcParams["figure.dpi"] = 110
-
-
-def render_filters(df: pd.DataFrame) -> pd.DataFrame:
-    with st.sidebar:
-        st.header("Filter vehicles")
-        selected_companies = st.multiselect("Company", sorted(df["Company"].unique()))
-        selected_body_styles = st.multiselect("Body style", sorted(df["Body Style"].unique()))
-        selected_fuel_types = st.multiselect("Fuel type", sorted(df["Fuel Type"].unique()))
-        minimum_price = int(np.floor(df["Price"].min() / 500) * 500)
-        maximum_price = int(np.ceil(df["Price"].max() / 500) * 500)
-        price_range = st.slider(
-            "Price range",
-            min_value=minimum_price,
-            max_value=maximum_price,
-            value=(minimum_price, maximum_price),
-            step=500,
-            format="$%d",
-        )
-
-    filtered = df
-    if selected_companies:
-        filtered = filtered[filtered["Company"].isin(selected_companies)]
-    if selected_body_styles:
-        filtered = filtered[filtered["Body Style"].isin(selected_body_styles)]
-    if selected_fuel_types:
-        filtered = filtered[filtered["Fuel Type"].isin(selected_fuel_types)]
-    return filtered[filtered["Price"].between(*price_range)]
 
 
 def render_overview(df: pd.DataFrame) -> None:
@@ -454,33 +427,25 @@ def main() -> None:
         """,
         unsafe_allow_html=True,
     )
-    st.title("Automobile EDA Dashboard")
-    st.caption("Explore vehicle mix, technical features, price relationships, and feature distributions.")
-
     data_path = Path(__file__).parent / "Automobile_data.csv"
     if not data_path.is_file():
         st.error(f"Automobile dataset not found: {data_path}")
         st.stop()
     df = load_data(str(data_path))
-    filtered = render_filters(df)
-    if filtered.empty:
-        st.warning("No vehicles match these filters. Adjust the selections in the sidebar.")
-        st.stop()
-    st.caption(f"Showing {len(filtered):,} of {len(df):,} vehicles.")
 
-    overview_tab, price_tab, features_tab, normality_tab, explorer_tab = st.tabs(
-        ["Overview", "Price relationships", "Feature distributions", "Normality", "Engine explorer"]
+    explorer_tab, overview_tab, price_tab, features_tab, normality_tab = st.tabs(
+        ["Engine Explorer", "Overview", "Price relationships", "Feature distributions", "Normality"]
     )
-    with overview_tab:
-        render_overview(filtered)
-    with price_tab:
-        render_price_relationships(filtered)
-    with features_tab:
-        render_feature_distributions(filtered)
-    with normality_tab:
-        render_distribution_shape(filtered)
     with explorer_tab:
         render_engine_explorer()
+    with overview_tab:
+        render_overview(df)
+    with price_tab:
+        render_price_relationships(df)
+    with features_tab:
+        render_feature_distributions(df)
+    with normality_tab:
+        render_distribution_shape(df)
 
 
 if __name__ == "__main__":
