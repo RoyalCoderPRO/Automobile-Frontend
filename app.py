@@ -6,11 +6,11 @@ import streamlit as st
 
 from analytics_distributions import render_distribution_shape, render_feature_distributions
 from analytics_market import render_overview, render_price_relationships
-from dashboard_ui import configure_visual_theme
+from dashboard_ui import configure_visual_theme, dashboard_header
 
 
 st.set_page_config(
-    page_title="Automobile EDA Dashboard",
+    page_title="Fast cars and high risks",
     page_icon="🚘",
     layout="wide",
     initial_sidebar_state="collapsed",
@@ -111,9 +111,17 @@ def main() -> None:
         st.error(f"Automobile dataset not found: {data_path}")
         st.stop()
     df = load_data(str(data_path))
+    dashboard_header(vehicle_count=len(df), brand_count=df["Company"].nunique())
 
     explorer_tab, overview_tab, price_tab, features_tab, normality_tab = st.tabs(
-        ["Engine Explorer", "Overview", "Price relationships", "Feature distributions", "Normality"]
+        [
+            ":material/speed: Engine Explorer",
+            ":material/dashboard: Overview",
+            ":material/currency_exchange: Price relationships",
+            ":material/bar_chart: Feature distributions",
+            ":material/query_stats: Normality",
+        ],
+        key="dashboard-navigation",
     )
     with explorer_tab:
         render_engine_explorer()

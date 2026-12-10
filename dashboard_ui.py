@@ -67,10 +67,28 @@ def configure_visual_theme() -> None:
     )
 
 
+def dashboard_header(vehicle_count: int, brand_count: int) -> None:
+    st.markdown(
+        '<header class="dashboard-masthead">'
+        '<div class="masthead-copy">'
+        '<div class="masthead-eyebrow"><span class="racing-mark" aria-hidden="true"></span>'
+        'Automobile data explorer</div>'
+        '<h1>Fast cars <span class="title-connector">and</span> '
+        '<span class="title-accent">high risks</span></h1>'
+        '<p>Performance, price and the patterns behind every vehicle.</p>'
+        '</div>'
+        '<div class="masthead-meta" aria-label="Dataset summary">'
+        f'<div><strong>{vehicle_count:,}</strong><span>Vehicles</span></div>'
+        f'<div><strong>{brand_count:,}</strong><span>Brands</span></div>'
+        '</div></header>',
+        unsafe_allow_html=True,
+    )
+
+
 def page_intro(eyebrow: str, title: str, description: str) -> None:
     st.markdown(
         f'<section class="page-intro"><div class="page-eyebrow">{escape(eyebrow)}</div>'
-        f'<h1>{escape(title)}</h1><p>{escape(description)}</p></section>',
+        f'<h2>{escape(title)}</h2><p>{escape(description)}</p></section>',
         unsafe_allow_html=True,
     )
 
